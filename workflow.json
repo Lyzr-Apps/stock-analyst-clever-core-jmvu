@@ -1,0 +1,61 @@
+{
+  "name": "StockPulse Daily Stock Analysis",
+  "description": "Automated stock analysis system that researches portfolio stocks using real-time web data, compiles comprehensive daily analysis reports, and emails them to the user every weekday morning.",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "Portfolio Tickers & Email",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "stockpulse_agent",
+      "type": "Agent",
+      "label": "StockPulse Analyst Agent",
+      "nodeCategory": "agent",
+      "agent_id": "699acee4818a4b0c3ee82a11",
+      "config": {
+        "name": "StockPulse Analyst",
+        "model": "gpt-4o",
+        "provider": "openai",
+        "temperature": 0.3,
+        "top_p": 0.9,
+        "tools": ["GMAIL_SEND_EMAIL", "WEB_SEARCH"],
+        "file_output": false
+      }
+    },
+    {
+      "id": "scheduler_node",
+      "type": "Conditional",
+      "label": "Scheduled: Weekdays at 8:00 AM ET",
+      "nodeCategory": "conditional",
+      "schedule_id": "699aceeb399dfadeac382d2b",
+      "config": {
+        "cron_expression": "0 8 * * 1-5",
+        "timezone": "America/New_York",
+        "max_retries": 2,
+        "retry_delay": 300
+      }
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Analysis Report & Email Confirmation",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    {
+      "source": "input_node",
+      "target": "stockpulse_agent"
+    },
+    {
+      "source": "scheduler_node",
+      "target": "stockpulse_agent"
+    },
+    {
+      "source": "stockpulse_agent",
+      "target": "output_node"
+    }
+  ]
+}
